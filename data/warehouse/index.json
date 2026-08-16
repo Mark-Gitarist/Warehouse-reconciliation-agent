@@ -1,0 +1,71 @@
+{
+  "description": "Individual warehouse snapshots for a file or HTTP stub. The demo feed in ../feed.json already embeds these payloads in arrival order. Load a file here if your agent fetches snapshots on demand instead of reading the feed.",
+  "snapshots": [
+    {
+      "file": "order_ORD-1001_confirmed.json",
+      "entity_id": "ORD-1001",
+      "as_of": "2026-08-13T14:20:00Z",
+      "warehouse_seq": 2
+    },
+    {
+      "file": "inventory_SKU-BOLT-M8_count.json",
+      "entity_id": "SKU-BOLT-M8",
+      "as_of": "2026-08-13T14:30:00Z",
+      "warehouse_seq": 2
+    },
+    {
+      "file": "inventory_SKU-WIDGET-A_before_sales.json",
+      "entity_id": "SKU-WIDGET-A",
+      "as_of": "2026-08-13T14:10:00Z",
+      "warehouse_seq": 2
+    },
+    {
+      "file": "inventory_SKU-PAINT-RED_seq2.json",
+      "entity_id": "SKU-PAINT-RED",
+      "as_of": "2026-08-13T14:40:00Z",
+      "warehouse_seq": 2
+    },
+    {
+      "file": "inventory_SKU-PAINT-RED_seq1_late.json",
+      "entity_id": "SKU-PAINT-RED",
+      "as_of": "2026-08-13T14:00:00Z",
+      "warehouse_seq": 1
+    },
+    {
+      "file": "inventory_SKU-LAPTOP-14_short_count.json",
+      "entity_id": "SKU-LAPTOP-14",
+      "as_of": "2026-08-13T14:30:00Z",
+      "warehouse_seq": 3
+    },
+    {
+      "file": "order_ORD-1003_packed.json",
+      "entity_id": "ORD-1003",
+      "as_of": "2026-08-13T14:20:00Z",
+      "warehouse_seq": 2
+    },
+    {
+      "file": "order_ORD-1004_shipped.json",
+      "entity_id": "ORD-1004",
+      "as_of": "2026-08-13T14:35:00Z",
+      "warehouse_seq": 2
+    },
+    {
+      "file": "order_ORD-1005_shipped.json",
+      "entity_id": "ORD-1005",
+      "as_of": "2026-08-13T15:00:00Z",
+      "warehouse_seq": 3
+    },
+    {
+      "file": "order_ORD-1005_packed_late.json",
+      "entity_id": "ORD-1005",
+      "as_of": "2026-08-13T14:10:00Z",
+      "warehouse_seq": 2
+    },
+    {
+      "file": "order_ORD-1006_shipped_dup.json",
+      "entity_id": "ORD-1006",
+      "as_of": "2026-08-13T15:00:00Z",
+      "warehouse_seq": 2
+    }
+  ]
+}

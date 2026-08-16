@@ -1,0 +1,14 @@
+{
+  "snapshot_id": "wh-inv-paint-seq1-late",
+  "entity_type": "inventory",
+  "entity_id": "SKU-PAINT-RED",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:00:00Z",
+  "warehouse_seq": 1,
+  "state": {
+    "sku": "SKU-PAINT-RED",
+    "quantity_on_hand": 80,
+    "reserved": 4,
+    "location": "C-01"
+  }
+}

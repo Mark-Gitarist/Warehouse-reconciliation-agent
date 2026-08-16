@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "wh-ord-1005-seq2-late",
+  "entity_type": "order",
+  "entity_id": "ORD-1005",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:10:00Z",
+  "warehouse_seq": 2,
+  "state": {
+    "status": "packed",
+    "customer_id": "CUS-55",
+    "shipping_address": "8 Bridge Lane, Bath BA1 1AA",
+    "item_sku": "SKU-WIDGET-A",
+    "item_qty": 4,
+    "total_cents": 9196,
+    "tracking_number": null,
+    "notes": "Packed, awaiting pickup"
+  }
+}

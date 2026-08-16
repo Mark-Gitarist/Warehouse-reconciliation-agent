@@ -1,0 +1,14 @@
+{
+  "snapshot_id": "wh-inv-laptop-seq3",
+  "entity_type": "inventory",
+  "entity_id": "SKU-LAPTOP-14",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:30:00Z",
+  "warehouse_seq": 3,
+  "state": {
+    "sku": "SKU-LAPTOP-14",
+    "quantity_on_hand": 12,
+    "reserved": 2,
+    "location": "SECURE-1"
+  }
+}

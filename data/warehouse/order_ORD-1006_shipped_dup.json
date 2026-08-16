@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "wh-ord-1006-seq2-dup",
+  "entity_type": "order",
+  "entity_id": "ORD-1006",
+  "source": "warehouse",
+  "as_of": "2026-08-13T15:00:00Z",
+  "warehouse_seq": 2,
+  "state": {
+    "status": "shipped",
+    "customer_id": "CUS-71",
+    "shipping_address": "1 Harbour View, Plymouth PL1 2AA",
+    "item_sku": "SKU-BOLT-M8",
+    "item_qty": 20,
+    "total_cents": 800,
+    "tracking_number": "YDH-2201",
+    "notes": null
+  }
+}

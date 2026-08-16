@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "wh-ord-1004-seq2",
+  "entity_type": "order",
+  "entity_id": "ORD-1004",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:35:00Z",
+  "warehouse_seq": 2,
+  "state": {
+    "status": "shipped",
+    "customer_id": "CUS-02",
+    "shipping_address": "5 Queen Street, York YO1 7HH",
+    "item_sku": "SKU-LAPTOP-14",
+    "item_qty": 1,
+    "total_cents": 89900,
+    "tracking_number": "RM-GB-0099182",
+    "notes": "Handed to carrier"
+  }
+}

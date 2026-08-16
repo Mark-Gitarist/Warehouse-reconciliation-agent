@@ -1,0 +1,606 @@
+{
+  "meta": {
+    "title": "Out-of-order warehouse feed",
+    "timezone": "UTC",
+    "note": "Array order is arrival order at the agent. Compare snapshot.as_of (when the warehouse believed this) to received_at (when we saw it). Do not sort by as_of before processing.",
+    "thresholds": {
+      "inventory_small_gap_abs": 5,
+      "inventory_small_gap_ratio": 0.05,
+      "local_hot_window_seconds": 900
+    },
+    "order_forward_status": [
+      "pending",
+      "confirmed",
+      "packed",
+      "shipped",
+      "delivered"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "order_accept_forward_status",
+      "title": "Fresh warehouse status, no local edits",
+      "entity_type": "order",
+      "expected_decisions": ["accept"],
+      "why_this_exists": "Baseline: newer warehouse picture, no local divergence → trust the snapshot.",
+      "initial_entities": [
+        {
+          "entity_id": "ORD-1001",
+          "entity_type": "order",
+          "last_applied_warehouse_as_of": "2026-08-13T14:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "status": "pending",
+            "customer_id": "CUS-19",
+            "shipping_address": "10 High Street, Leeds LS1 1AA",
+            "item_sku": "SKU-WIDGET-A",
+            "item_qty": 2,
+            "total_cents": 4598,
+            "tracking_number": null,
+            "notes": null
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:21:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1001",
+          "snapshot": {
+            "snapshot_id": "wh-ord-1001-seq2",
+            "entity_type": "order",
+            "entity_id": "ORD-1001",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:20:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "status": "confirmed",
+              "customer_id": "CUS-19",
+              "shipping_address": "10 High Street, Leeds LS1 1AA",
+              "item_sku": "SKU-WIDGET-A",
+              "item_qty": 2,
+              "total_cents": 4598,
+              "tracking_number": null,
+              "notes": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory_accept_fresh_count",
+      "title": "Fresh cycle count, no local stock moves",
+      "entity_type": "inventory",
+      "expected_decisions": ["accept"],
+      "why_this_exists": "Inventory with no POS activity since last sync: warehouse count replaces local.",
+      "initial_entities": [
+        {
+          "entity_id": "SKU-BOLT-M8",
+          "entity_type": "inventory",
+          "last_applied_warehouse_as_of": "2026-08-13T14:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "sku": "SKU-BOLT-M8",
+            "quantity_on_hand": 200,
+            "reserved": 0,
+            "location": "A-12"
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:31:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-BOLT-M8",
+          "snapshot": {
+            "snapshot_id": "wh-inv-bolt-seq2",
+            "entity_type": "inventory",
+            "entity_id": "SKU-BOLT-M8",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:30:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "sku": "SKU-BOLT-M8",
+              "quantity_on_hand": 198,
+              "reserved": 0,
+              "location": "A-12"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory_merge_replay_sales",
+      "title": "Warehouse picture taken before local sales; snapshot arrives later",
+      "entity_type": "inventory",
+      "expected_decisions": ["merge"],
+      "why_this_exists": "Classic out-of-sync count: replay local deltas that the snapshot could not have seen.",
+      "initial_entities": [
+        {
+          "entity_id": "SKU-WIDGET-A",
+          "entity_type": "inventory",
+          "last_applied_warehouse_as_of": "2026-08-13T14:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "sku": "SKU-WIDGET-A",
+            "quantity_on_hand": 50,
+            "reserved": 0,
+            "location": "B-03"
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "local_change",
+          "received_at": "2026-08-13T14:12:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-WIDGET-A",
+          "change": {
+            "change_id": "pos-8811",
+            "entity_type": "inventory",
+            "entity_id": "SKU-WIDGET-A",
+            "source": "pos",
+            "timestamp": "2026-08-13T14:12:00Z",
+            "op": "adjust_quantity",
+            "patch": {
+              "delta_quantity": -3,
+              "reason": "sale"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "local_change",
+          "received_at": "2026-08-13T14:18:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-WIDGET-A",
+          "change": {
+            "change_id": "pos-8812",
+            "entity_type": "inventory",
+            "entity_id": "SKU-WIDGET-A",
+            "source": "pos",
+            "timestamp": "2026-08-13T14:18:00Z",
+            "op": "adjust_quantity",
+            "patch": {
+              "delta_quantity": -1,
+              "reason": "sale"
+            }
+          }
+        },
+        {
+          "seq": 3,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:25:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-WIDGET-A",
+          "snapshot": {
+            "snapshot_id": "wh-inv-widget-seq2",
+            "entity_type": "inventory",
+            "entity_id": "SKU-WIDGET-A",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:10:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "sku": "SKU-WIDGET-A",
+              "quantity_on_hand": 50,
+              "reserved": 0,
+              "location": "B-03"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory_stale_out_of_order",
+      "title": "Newer snapshot arrives first; older snapshot arrives second",
+      "entity_type": "inventory",
+      "expected_decisions": ["accept", "merge"],
+      "why_this_exists": "Out-of-order warehouse feed. Applying the late older count would roll stock backwards.",
+      "initial_entities": [
+        {
+          "entity_id": "SKU-PAINT-RED",
+          "entity_type": "inventory",
+          "last_applied_warehouse_as_of": "2026-08-13T13:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "sku": "SKU-PAINT-RED",
+            "quantity_on_hand": 80,
+            "reserved": 4,
+            "location": "C-01"
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:45:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-PAINT-RED",
+          "snapshot": {
+            "snapshot_id": "wh-inv-paint-seq2",
+            "entity_type": "inventory",
+            "entity_id": "SKU-PAINT-RED",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:40:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "sku": "SKU-PAINT-RED",
+              "quantity_on_hand": 72,
+              "reserved": 4,
+              "location": "C-01"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:50:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-PAINT-RED",
+          "snapshot": {
+            "snapshot_id": "wh-inv-paint-seq1-late",
+            "entity_type": "inventory",
+            "entity_id": "SKU-PAINT-RED",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:00:00Z",
+            "warehouse_seq": 1,
+            "state": {
+              "sku": "SKU-PAINT-RED",
+              "quantity_on_hand": 80,
+              "reserved": 4,
+              "location": "C-01"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "inventory_escalate_large_gap",
+      "title": "Warehouse count far below local with no matching local deltas",
+      "entity_type": "inventory",
+      "expected_decisions": ["escalate"],
+      "why_this_exists": "Magnitude rule: a 30-unit unexplained drop is too large to merge silently.",
+      "initial_entities": [
+        {
+          "entity_id": "SKU-LAPTOP-14",
+          "entity_type": "inventory",
+          "last_applied_warehouse_as_of": "2026-08-13T12:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "sku": "SKU-LAPTOP-14",
+            "quantity_on_hand": 40,
+            "reserved": 2,
+            "location": "SECURE-1"
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "local_change",
+          "received_at": "2026-08-13T14:00:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-LAPTOP-14",
+          "change": {
+            "change_id": "recv-44",
+            "entity_type": "inventory",
+            "entity_id": "SKU-LAPTOP-14",
+            "source": "api",
+            "timestamp": "2026-08-13T14:00:00Z",
+            "op": "adjust_quantity",
+            "patch": {
+              "delta_quantity": 2,
+              "reason": "purchase_receipt"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:35:00Z",
+          "entity_type": "inventory",
+          "entity_id": "SKU-LAPTOP-14",
+          "snapshot": {
+            "snapshot_id": "wh-inv-laptop-seq3",
+            "entity_type": "inventory",
+            "entity_id": "SKU-LAPTOP-14",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:30:00Z",
+            "warehouse_seq": 3,
+            "state": {
+              "sku": "SKU-LAPTOP-14",
+              "quantity_on_hand": 12,
+              "reserved": 2,
+              "location": "SECURE-1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "order_merge_packed_keep_local_address",
+      "title": "Warehouse packs the order; customer already changed the address",
+      "entity_type": "order",
+      "expected_decisions": ["merge"],
+      "why_this_exists": "Field-level merge: status from warehouse, address from the newer local edit.",
+      "initial_entities": [
+        {
+          "entity_id": "ORD-1003",
+          "entity_type": "order",
+          "last_applied_warehouse_as_of": "2026-08-13T14:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "status": "confirmed",
+            "customer_id": "CUS-88",
+            "shipping_address": "10 High Street, Leeds LS1 1AA",
+            "item_sku": "SKU-PAINT-RED",
+            "item_qty": 1,
+            "total_cents": 1299,
+            "tracking_number": null,
+            "notes": null
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "local_change",
+          "received_at": "2026-08-13T14:22:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1003",
+          "change": {
+            "change_id": "api-addr-1003",
+            "entity_type": "order",
+            "entity_id": "ORD-1003",
+            "source": "user",
+            "timestamp": "2026-08-13T14:22:00Z",
+            "op": "set_address",
+            "patch": {
+              "shipping_address": "22 Canal Road, Manchester M1 3EZ"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:28:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1003",
+          "snapshot": {
+            "snapshot_id": "wh-ord-1003-seq2",
+            "entity_type": "order",
+            "entity_id": "ORD-1003",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:20:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "status": "packed",
+              "customer_id": "CUS-88",
+              "shipping_address": "10 High Street, Leeds LS1 1AA",
+              "item_sku": "SKU-PAINT-RED",
+              "item_qty": 1,
+              "total_cents": 1299,
+              "tracking_number": null,
+              "notes": "Packed at station 4"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "order_escalate_cancel_vs_ship",
+      "title": "Customer cancelled after warehouse snapshot was taken; snapshot says shipped",
+      "entity_type": "order",
+      "expected_decisions": ["escalate"],
+      "why_this_exists": "Terminal conflict + hot local change. Agent must not silently ship a cancelled order.",
+      "initial_entities": [
+        {
+          "entity_id": "ORD-1004",
+          "entity_type": "order",
+          "last_applied_warehouse_as_of": "2026-08-13T14:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "status": "confirmed",
+            "customer_id": "CUS-02",
+            "shipping_address": "5 Queen Street, York YO1 7HH",
+            "item_sku": "SKU-LAPTOP-14",
+            "item_qty": 1,
+            "total_cents": 89900,
+            "tracking_number": null,
+            "notes": null
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "local_change",
+          "received_at": "2026-08-13T14:40:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1004",
+          "change": {
+            "change_id": "user-cancel-1004",
+            "entity_type": "order",
+            "entity_id": "ORD-1004",
+            "source": "user",
+            "timestamp": "2026-08-13T14:40:00Z",
+            "op": "set_status",
+            "patch": {
+              "status": "cancelled",
+              "notes": "Customer cancelled via account page"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T14:50:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1004",
+          "snapshot": {
+            "snapshot_id": "wh-ord-1004-seq2",
+            "entity_type": "order",
+            "entity_id": "ORD-1004",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:35:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "status": "shipped",
+              "customer_id": "CUS-02",
+              "shipping_address": "5 Queen Street, York YO1 7HH",
+              "item_sku": "SKU-LAPTOP-14",
+              "item_qty": 1,
+              "total_cents": 89900,
+              "tracking_number": "RM-GB-0099182",
+              "notes": "Handed to carrier"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "order_stale_contradicts_newer_view",
+      "title": "Shipped snapshot arrives first; delayed packed snapshot arrives later",
+      "entity_type": "order",
+      "expected_decisions": ["accept", "escalate"],
+      "why_this_exists": "Out-of-order order pictures. A late packed snapshot disagrees with the newer shipped view.",
+      "initial_entities": [
+        {
+          "entity_id": "ORD-1005",
+          "entity_type": "order",
+          "last_applied_warehouse_as_of": "2026-08-13T13:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "status": "confirmed",
+            "customer_id": "CUS-55",
+            "shipping_address": "8 Bridge Lane, Bath BA1 1AA",
+            "item_sku": "SKU-WIDGET-A",
+            "item_qty": 4,
+            "total_cents": 9196,
+            "tracking_number": null,
+            "notes": null
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T15:05:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1005",
+          "snapshot": {
+            "snapshot_id": "wh-ord-1005-seq3",
+            "entity_type": "order",
+            "entity_id": "ORD-1005",
+            "source": "warehouse",
+            "as_of": "2026-08-13T15:00:00Z",
+            "warehouse_seq": 3,
+            "state": {
+              "status": "shipped",
+              "customer_id": "CUS-55",
+              "shipping_address": "8 Bridge Lane, Bath BA1 1AA",
+              "item_sku": "SKU-WIDGET-A",
+              "item_qty": 4,
+              "total_cents": 9196,
+              "tracking_number": "DPD-441190",
+              "notes": null
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T15:10:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1005",
+          "snapshot": {
+            "snapshot_id": "wh-ord-1005-seq2-late",
+            "entity_type": "order",
+            "entity_id": "ORD-1005",
+            "source": "warehouse",
+            "as_of": "2026-08-13T14:10:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "status": "packed",
+              "customer_id": "CUS-55",
+              "shipping_address": "8 Bridge Lane, Bath BA1 1AA",
+              "item_sku": "SKU-WIDGET-A",
+              "item_qty": 4,
+              "total_cents": 9196,
+              "tracking_number": null,
+              "notes": "Packed, awaiting pickup"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "order_stale_duplicate_same_state",
+      "title": "Late duplicate of a snapshot already applied",
+      "entity_type": "order",
+      "expected_decisions": ["merge"],
+      "why_this_exists": "Stale but identical: keep local, do not escalate a harmless replay.",
+      "initial_entities": [
+        {
+          "entity_id": "ORD-1006",
+          "entity_type": "order",
+          "last_applied_warehouse_as_of": "2026-08-13T15:00:00Z",
+          "last_local_change_at": null,
+          "needs_review": false,
+          "state": {
+            "status": "shipped",
+            "customer_id": "CUS-71",
+            "shipping_address": "1 Harbour View, Plymouth PL1 2AA",
+            "item_sku": "SKU-BOLT-M8",
+            "item_qty": 20,
+            "total_cents": 800,
+            "tracking_number": "YDH-2201",
+            "notes": null
+          }
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "warehouse_snapshot",
+          "received_at": "2026-08-13T15:20:00Z",
+          "entity_type": "order",
+          "entity_id": "ORD-1006",
+          "snapshot": {
+            "snapshot_id": "wh-ord-1006-seq2-dup",
+            "entity_type": "order",
+            "entity_id": "ORD-1006",
+            "source": "warehouse",
+            "as_of": "2026-08-13T15:00:00Z",
+            "warehouse_seq": 2,
+            "state": {
+              "status": "shipped",
+              "customer_id": "CUS-71",
+              "shipping_address": "1 Harbour View, Plymouth PL1 2AA",
+              "item_sku": "SKU-BOLT-M8",
+              "item_qty": 20,
+              "total_cents": 800,
+              "tracking_number": "YDH-2201",
+              "notes": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

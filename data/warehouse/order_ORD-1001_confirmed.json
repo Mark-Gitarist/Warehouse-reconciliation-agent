@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "wh-ord-1001-seq2",
+  "entity_type": "order",
+  "entity_id": "ORD-1001",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:20:00Z",
+  "warehouse_seq": 2,
+  "state": {
+    "status": "confirmed",
+    "customer_id": "CUS-19",
+    "shipping_address": "10 High Street, Leeds LS1 1AA",
+    "item_sku": "SKU-WIDGET-A",
+    "item_qty": 2,
+    "total_cents": 4598,
+    "tracking_number": null,
+    "notes": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "wh-ord-1003-seq2",
+  "entity_type": "order",
+  "entity_id": "ORD-1003",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:20:00Z",
+  "warehouse_seq": 2,
+  "state": {
+    "status": "packed",
+    "customer_id": "CUS-88",
+    "shipping_address": "10 High Street, Leeds LS1 1AA",
+    "item_sku": "SKU-PAINT-RED",
+    "item_qty": 1,
+    "total_cents": 1299,
+    "tracking_number": null,
+    "notes": "Packed at station 4"
+  }
+}

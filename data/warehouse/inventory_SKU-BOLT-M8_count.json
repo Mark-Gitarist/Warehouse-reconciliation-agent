@@ -1,0 +1,14 @@
+{
+  "snapshot_id": "wh-inv-bolt-seq2",
+  "entity_type": "inventory",
+  "entity_id": "SKU-BOLT-M8",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:30:00Z",
+  "warehouse_seq": 2,
+  "state": {
+    "sku": "SKU-BOLT-M8",
+    "quantity_on_hand": 198,
+    "reserved": 0,
+    "location": "A-12"
+  }
+}

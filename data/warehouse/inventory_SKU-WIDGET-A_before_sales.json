@@ -1,0 +1,14 @@
+{
+  "snapshot_id": "wh-inv-widget-seq2",
+  "entity_type": "inventory",
+  "entity_id": "SKU-WIDGET-A",
+  "source": "warehouse",
+  "as_of": "2026-08-13T14:10:00Z",
+  "warehouse_seq": 2,
+  "state": {
+    "sku": "SKU-WIDGET-A",
+    "quantity_on_hand": 50,
+    "reserved": 0,
+    "location": "B-03"
+  }
+}
